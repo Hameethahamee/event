@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Smart Event Manager</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+
+body{
+  min-height:100vh;
+  background:linear-gradient(120deg,#6a11cb,#2575fc);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+.glass{
+  width:420px;
+  background:rgba(255,255,255,0.15);
+  backdrop-filter:blur(10px);
+  border-radius:16px;
+  padding:25px;
+  color:#fff;
+  box-shadow:0 15px 40px rgba(0,0,0,0.3);
+  animation:fade 0.6s ease;
+}
+
+@keyframes fade{
+  from{opacity:0;transform:translateY(20px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+h2{
+  text-align:center;
+  margin-bottom:15px;
+}
+
+input{
+  width:100%;
+  padding:12px;
+  margin:8px 0;
+  border-radius:10px;
+  border:none;
+  outline:none;
+}
+
+button{
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  border:none;
+  border-radius:10px;
+  font-size:16px;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+.primary{
+  background:#00e676;
+  color:#000;
+  font-weight:bold;
+}
+
+.primary:hover{background:#1bff8b}
+
+.event-btn{
+  background:#03a9f4;
+  color:white;
+}
+
+.logout{
+  background:#ff5252;
+  margin-top:20px;
+}
+
+.event{
+  background:rgba(255,255,255,0.9);
+  color:#000;
+  padding:10px;
+  border-radius:10px;
+  margin:10px 0;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.event small{color:#555}
+
+.event button{
+  width:auto;
+  padding:6px 10px;
+  font-size:13px;
+  margin-left:4px;
+  border-radius:6px;
+}
+
+.edit{background:#ffc107}
+.delete{background:#f44336;color:#fff}
+
+footer{
+  text-align:center;
+  font-size:12px;
+  margin-top:15px;
+  opacity:0.8;
+}
+</style>
+</head>
+
+<body>
+
+<!-- REGISTER -->
+<div class="glass" id="register">
+  <h2>✨ Register</h2>
+  <input id="name" placeholder="Full Name">
+  <input id="age" type="number" placeholder="Age">
+  <input id="email" placeholder="Email">
+  <input id="phone" placeholder="Phone Number">
+  <input id="password" type="password" placeholder="Password">
+  <button type="button" class="primary" onclick="register()">Register</button>
+  <footer>Smart Event Manager</footer>
+</div>
+
+<!-- DASHBOARD -->
+<div class="glass" id="dashboard" style="display:none">
+  <h2>📅 Event Dashboard</h2>
+
+  <input id="eventName" placeholder="Event Name">
+  <input id="eventDate" type="date">
+  <button type="button" class="event-btn" onclick="addEvent()">Add Event</button>
+
+  <div id="events"></div>
+
+  <button type="button" class="logout" onclick="logout()">Logout</button>
+</div>
+
+<script>
+let editEventDiv=null;
+
+// REGISTER
+function register(){
+  let fields=["name","age","email","phone","password"];
+  for(let f of fields){
+    if(document.getElementById(f).value.trim()===""){
+      alert("Please fill all fields");
+      return;
+    }
+  }
+  document.getElementById("register").style.display="none";
+  document.getElementById("dashboard").style.display="block";
+}
+
+// ADD EVENT
+function addEvent(){
+  const name=document.getElementById("eventName").value.trim();
+  const date=document.getElementById("eventDate").value;
+
+  if(name==="" || date===""){
+    alert("Enter event details");
+    return;
+  }
+
+  const div=document.createElement("div");
+  div.className="event";
+  div.innerHTML=`
+    <div>
+      <strong>${name}</strong><br>
+      <small>${date}</small>
+    </div>
+    <div>
+      <button class="edit" onclick="editEvent(this)">Edit</button>
+      <button class="delete" onclick="deleteEvent(this)">Delete</button>
+    </div>
+  `;
+  document.getElementById("events").appendChild(div);
+  document.getElementById("eventName").value="";
+  document.getElementById("eventDate").value="";
+}
+
+// EDIT
+function editEvent(btn){
+  editEventDiv=btn.closest(".event");
+  document.getElementById("eventName").value=editEventDiv.children[0].children[0].innerText;
+  document.getElementById("eventDate").value=editEventDiv.children[0].children[2].innerText;
+  editEventDiv.remove();
+}
+
+// DELETE
+function deleteEvent(btn){
+  if(confirm("Delete this event?")){
+    btn.closest(".event").remove();
+  }
+}
+
+// LOGOUT
+function logout(){
+  location.reload();
+}
+</script>
+
+</body>
+</html>
